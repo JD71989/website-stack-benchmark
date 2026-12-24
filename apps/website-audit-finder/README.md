@@ -1,0 +1,36 @@
+# SiteSignal — Website Audit & Fix Finder
+
+An isolated prototype in the `prototype/website-audit-app` branch. It does not change the existing Garden Sanctuary demo or Guardian systems.
+
+## What works in this prototype
+- React/Vite interface for submitting a public HTTPS URL.
+- TypeScript MCP server exposing `audit_website`.
+- Read-only checks for HTTP response, page title, meta description, mobile viewport, H1 structure, canonical link, content type, and selected security response headers.
+- Prioritised findings with explicit recommendations.
+- DNS resolution validation and pinned-IP HTTPS requests to reduce SSRF exposure; redirects are manually followed and revalidated.
+
+## Run locally
+```sh
+npm install
+npm run server
+```
+The MCP endpoint is `http://localhost:8787/mcp`; health endpoint is `http://localhost:8787/health`.
+
+In another terminal:
+```sh
+npm run dev
+```
+The UI currently expects an `/api/audit` HTTP adapter. That adapter is the next integration task; the MCP tool is the working backend entry point in this phase.
+
+## Current limitations
+- This is a first-pass technical signal check, not Lighthouse, a penetration test, vulnerability scanner, accessibility certification, or SEO guarantee.
+- No crawling, JavaScript rendering, performance lab metrics, form testing, or authenticated checks.
+- The numeric score is a transparent prototype heuristic, not a benchmark or industry rating.
+- No lead capture, analytics, user accounts, or external paid APIs.
+- Public deployment and ChatGPT directory submission have not been performed.
+
+## Security notes
+- HTTPS only; local hostnames, literal IPs, non-standard ports, credentials, and DNS results containing non-public addresses are rejected.
+- Each redirect target is checked independently.
+- Request timeouts and a 1.5 MB response cap apply.
+- Before production, add rate limiting, abuse monitoring, stronger network egress controls, automated security tests, privacy policy, terms, and deployment-specific hardening.
