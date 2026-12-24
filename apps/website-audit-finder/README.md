@@ -20,7 +20,7 @@ In another terminal:
 ```sh
 npm run dev
 ```
-The UI currently expects an `/api/audit` HTTP adapter. That adapter is the next integration task; the MCP tool is the working backend entry point in this phase.
+The UI calls the local `/api/audit` route, which is served by the same Node process; Vite proxies `/api` to port 8787 during development. The MCP tool is exposed separately at `/mcp`.
 
 ## Current limitations
 - This is a first-pass technical signal check, not Lighthouse, a penetration test, vulnerability scanner, accessibility certification, or SEO guarantee.
