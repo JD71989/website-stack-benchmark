@@ -1,4 +1,5 @@
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 
 type Finding = { id: string; category: string; severity: "high" | "medium" | "low"; title: string; detail: string; recommendation: string };
 type Audit = { url: string; checkedAt: string; httpStatus: number; title: string | null; description: string | null; score: number; findings: Finding[]; checks: Record<string, boolean | string | number | null> };
