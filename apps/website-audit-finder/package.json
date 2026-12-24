@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "server": "tsx server/index.ts",
-    "test": "node --test",
+    "test": "tsx --test server/audit.test.ts",
     "check:server": "tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --types node server/index.ts server/audit.ts"
   },
   "dependencies": {
