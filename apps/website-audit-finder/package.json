@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "server": "tsx server/index.ts",
-    "test": "node --test"
+    "test": "node --test",
+    "check:server": "tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --types node server/index.ts server/audit.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.25.2",
