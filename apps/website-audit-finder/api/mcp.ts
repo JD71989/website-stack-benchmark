@@ -1,0 +1,46 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { z } from "zod";
+import { auditWebsite } from "../server/audit.js";
+
+type RequestWithBody = IncomingMessage & { body?: unknown };
+
+export default async function handler(req: RequestWithBody, res: ServerResponse) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    res.statusCode = 405;
+    res.end("Method not allowed");
+    return;
+  }
+  const server = new McpServer({ name: "sitesignal-website-audit", version: "0.1.0" }, {
+    instructions: "Audit only public HTTPS websites. This is a limited first-pass technical check, not a penetration test or certification. Never attempt login, form submission, state changes, or access to private network addresses."
+  });
+  server.tool(
+    "audit_website",
+    "Run a read-only technical check of a public HTTPS website. Returns observed page metadata, response security headers, and prioritised recommendations. Does not crawl links, authenticate, submit forms, or modify the site.",
+    { url: z.string().url().describe("Full public HTTPS URL to inspect, for example https://example.com") },
+    async ({ url }) => {
+      try {
+        const result = await auditWebsite(url);
+        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: result };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Audit failed.";
+        return { isError: true, content: [{ type: "text", text: message }] };
+      }
+    }
+  );
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+  try {
+    await server.connect(transport);
+    await transport.handleRequest(req, res, req.body);
+  } catch {
+    if (!res.headersSent) {
+      res.statusCode = 400;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ error: "Invalid MCP request." }));
+    }
+  } finally {
+    res.on("close", () => { void transport.close(); void server.close(); });
+  }
+}
