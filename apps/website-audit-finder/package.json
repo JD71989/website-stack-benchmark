@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "server": "tsx server/index.ts",
     "test": "tsx --test server/audit.test.ts",
-    "check:server": "tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --types node server/index.ts server/audit.ts"
+    "check:server": "tsc --project tsconfig.server.json"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.25.2",
