@@ -5,6 +5,11 @@ on:
     paths:
       - "apps/website-audit-finder/**"
       - ".github/workflows/sitesignal-check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/website-audit-finder/**"
+      - ".github/workflows/sitesignal-check.yml"
   workflow_dispatch:
 jobs:
   validate:
