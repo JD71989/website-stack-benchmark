@@ -27,10 +27,12 @@ The UI calls the local `/api/audit` route, which is served by the same Node proc
 - No crawling, JavaScript rendering, performance lab metrics, form testing, or authenticated checks.
 - The numeric score is a transparent prototype heuristic, not a benchmark or industry rating.
 - No lead capture, analytics, user accounts, or external paid APIs.
-- Public deployment and ChatGPT directory submission have not been performed.
+- Vercel serverless handlers are included under `api/` with `/mcp` rewritten to `/api/mcp`; a separate Vercel project and public deployment have not yet been created.
+- ChatGPT app connection and directory submission have not been performed.
 
 ## Security notes
 - HTTPS only; local hostnames, literal IPs, non-standard ports, credentials, IPv6 destinations, and DNS results containing non-public IPv4 addresses are rejected.
+- The Vercel project must use `apps/website-audit-finder` as its root directory. Keep it separate from the existing website-stack-benchmark deployment.
 - Each redirect target is checked independently.
 - Request timeouts and a 1.5 MB response cap apply.
 - Before production, add rate limiting, abuse monitoring, stronger network egress controls, automated security tests, privacy policy, terms, and deployment-specific hardening.
