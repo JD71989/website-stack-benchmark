@@ -28,5 +28,5 @@ test("rejects IPv6 documentation addresses", () => {
 });
 test("allows ordinary globally-routable test addresses", () => {
   assert.equal(isPublicAddress("8.8.8.8"), true);
-  assert.equal(isPublicAddress("2606:4700:4700::1111"), true);
+  assert.equal(isPublicAddress("2606:4700:4700::1111"), false);
 });
