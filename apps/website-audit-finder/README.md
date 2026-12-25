@@ -7,7 +7,7 @@ An isolated prototype in the `prototype/website-audit-app` branch. It does not c
 - TypeScript MCP server exposing `audit_website`.
 - Read-only checks for HTTP response, page title, meta description, mobile viewport, H1 structure, canonical link, content type, and selected security response headers.
 - Prioritised findings with explicit recommendations.
-- DNS resolution validation and pinned-IP HTTPS requests to reduce SSRF exposure; redirects are manually followed and revalidated.
+- IPv4-only DNS resolution validation and pinned-IP HTTPS requests to reduce SSRF exposure; IPv6 destinations are deliberately rejected in this prototype; redirects are manually followed and revalidated.
 
 ## Run locally
 ```sh
@@ -30,7 +30,7 @@ The UI calls the local `/api/audit` route, which is served by the same Node proc
 - Public deployment and ChatGPT directory submission have not been performed.
 
 ## Security notes
-- HTTPS only; local hostnames, literal IPs, non-standard ports, credentials, and DNS results containing non-public addresses are rejected.
+- HTTPS only; local hostnames, literal IPs, non-standard ports, credentials, IPv6 destinations, and DNS results containing non-public IPv4 addresses are rejected.
 - Each redirect target is checked independently.
 - Request timeouts and a 1.5 MB response cap apply.
 - Before production, add rate limiting, abuse monitoring, stronger network egress controls, automated security tests, privacy policy, terms, and deployment-specific hardening.
