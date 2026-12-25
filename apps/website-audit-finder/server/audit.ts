@@ -20,18 +20,15 @@ function isPublicIpv4(ip: string): boolean {
 export function isPublicAddress(ip: string): boolean {
   const family = isIP(ip);
   if (family === 4) return isPublicIpv4(ip);
-  if (family !== 6) return false;
-  const normalized = ip.toLowerCase();
-  if (normalized.startsWith("::ffff:") || normalized === "::1" || normalized === "::" || normalized.startsWith("2001:db8:")) return false;
-  // Only globally-routable 2000::/3 IPv6 unicast addresses are allowed.
-  const first = parseInt(normalized.split(":")[0] || "0", 16);
-  return first >= 0x2000 && first <= 0x3fff;
+  // IPv6 is deliberately disabled in this prototype until a complete
+  // special-purpose IPv6 registry check is implemented and tested.
+  return false;
 }
 async function resolvePublicHost(hostname: string) {
   if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") || isIP(hostname)) {
     throw new Error("Enter a public domain name, not a local or literal IP address.");
   }
-  const addresses = await lookup(hostname, { all: true, verbatim: true });
+  const addresses = await lookup(hostname, { all: true, verbatim: true, family: 4 });
   if (!addresses.length || addresses.some(a => !isPublicAddress(a.address))) {
     throw new Error("The domain does not resolve exclusively to public IP addresses.");
   }
