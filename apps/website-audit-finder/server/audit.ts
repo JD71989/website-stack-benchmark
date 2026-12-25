@@ -10,17 +10,19 @@ function isPublicIpv4(ip: string): boolean {
   const p = ip.split(".").map(Number);
   if (p.length !== 4 || p.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return false;
   const [a,b] = p;
+  const c = p[2];
   return !(a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) ||
     (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 0) || (a === 192 && b === 168) ||
-    (a === 198 && (b === 18 || b === 19)) || a === 255);
+    (a === 192 && (b === 0 || b === 168 || b === 88 && c === 99)) ||
+    (a === 198 && (b === 18 || b === 19 || b === 51 && c === 100)) ||
+    (a === 203 && b === 0 && c === 113) || a === 255);
 }
-function isPublicAddress(ip: string): boolean {
+export function isPublicAddress(ip: string): boolean {
   const family = isIP(ip);
   if (family === 4) return isPublicIpv4(ip);
   if (family !== 6) return false;
   const normalized = ip.toLowerCase();
-  if (normalized.startsWith("::ffff:") || normalized === "::1" || normalized === "::") return false;
+  if (normalized.startsWith("::ffff:") || normalized === "::1" || normalized === "::" || normalized.startsWith("2001:db8:")) return false;
   // Only globally-routable 2000::/3 IPv6 unicast addresses are allowed.
   const first = parseInt(normalized.split(":")[0] || "0", 16);
   return first >= 0x2000 && first <= 0x3fff;
@@ -72,7 +74,7 @@ export async function auditWebsite(input: string): Promise<Audit> {
   let finalUrl = url;
   if ([301,302,303,307,308].includes(page.status) && page.headers.location) {
     const next = new URL(page.headers.location, url);
-    if (next.protocol !== "https:" || next.port && next.port !== "443") throw new Error("The website redirects outside the supported HTTPS endpoint.");
+    if (next.protocol !== "https:" || next.username || next.password || next.port && next.port !== "443") throw new Error("The website redirects outside the supported HTTPS endpoint.");
     finalUrl = next;
     page = await getPage(finalUrl);
   }
