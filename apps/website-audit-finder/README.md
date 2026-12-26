@@ -23,12 +23,16 @@ npm run dev
 The UI calls the local `/api/audit` route, which is served by the same Node process; Vite proxies `/api` to port 8787 during development. The MCP tool is exposed separately at `/mcp`.
 
 ## Current deployment state
-- A separate Vercel project exists: `sitesignal-website-audit`.
+- Separate Vercel project: `sitesignal-website-audit` (project ID `prj_Yh23TKJrNm7g4MYjWlwi3z1p9mEY`).
 - Root directory: `apps/website-audit-finder`.
-- Deployment built from `prototype/website-audit-app`, commit `2c89819f389dc26ddbcaffe9175303a07607e2be`, is READY.
-- Vercel labels the deployment target `production`, but the project reports `live: false` and SSO protection enabled for all deployment URLs except custom domains. Treat it as protected staging, not a public launch.
-- Homepage GET returned HTTP 200 through the authenticated Vercel fetch. Deployed POST `/api/audit` and MCP `/mcp` runtime calls have not yet been verified.
-- GitHub Actions CI run #27 passed for the current commit. This confirms the configured build, TypeScript checks and tests only; it is not a deployed endpoint test.
+- Latest verified deployment: `dpl_HfvdunTRoBPbniqDFrQiEe3uEqyS`, READY, built from `prototype/website-audit-app` at commit `4dd3f464aae70ca288fa99734fe250ecba5e6734`.
+- Vercel deployment target is preview (`target: null`); project reports `live: false`.
+- SSO protection remains enabled for deployment URLs except custom domains. No custom domain is attached. Treat this as protected staging, not a public launch.
+- Homepage GET returned HTTP 200. GET requests to `/api/audit` and `/mcp` returned HTTP 405 with `Allow: POST`, confirming the method guards only; deployed POST/MCP runtime calls remain unverified.
+- GitHub Actions CI run #30 passed for this commit: https://github.com/JD71989/website-stack-benchmark/actions/runs/51819899137. Install, frontend build, server TypeScript check, and automated tests all passed. CI does not prove deployed endpoint operation.
+- Vercel reports no custom project firewall configuration; the default firewall applies.
+- Vercel Security Review findings remain unverified: the API returned HTTP 403. The local Vercel CLI fallback was attempted on NITRO5, but that CLI is not logged in; no token was created or requested.
+- Runtime logs for the deployment showed no records in the checked 60-minute window.
 - ChatGPT app connection and directory submission have not been performed.
 
 ## Current limitations
@@ -44,4 +48,4 @@ The UI calls the local `/api/audit` route, which is served by the same Node proc
 - DNS resolution is pinned to a validated public IPv4 address for the outbound request to reduce DNS-rebinding risk.
 - Redirect targets are revalidated; the prototype does not crawl links or submit forms.
 - Request timeouts and a 1.5 MB response cap apply.
-- Keep SSO protection enabled until runtime testing, abuse controls, privacy/legal review, and explicit public-release approval are complete.
+- Keep SSO protection enabled until POST/MCP runtime testing, abuse controls, privacy/legal review, and explicit public-release approval are complete.
