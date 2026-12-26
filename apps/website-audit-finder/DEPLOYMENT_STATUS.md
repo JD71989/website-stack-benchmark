@@ -1,14 +1,15 @@
 # SiteSignal deployment status
 
-## Verified deployment
+## Verified protected preview
 - Vercel project: `sitesignal-website-audit`
 - Project ID: `prj_Yh23TKJrNm7g4MYjWlwi3z1p9mEY`
 - Project root: `apps/website-audit-finder`
-- Latest deployment ID: `dpl_HfvdunTRoBPbniqDFrQiEe3uEqyS`
+- Preview deployment checked: `dpl_2Q8F5Hu6jbp3iee347pcb9vTMytZ`
 - Deployment state: `READY`
-- Vercel target: preview (`target: null`)
-- Git branch: `prototype/website-audit-app`
-- Commit: `4dd3f464aae70ca288fa99734fe250ecba5e6734`
+- Deployment URL: https://sitesignal-website-audit-704n4g1vj-jamiedessar-8205s-projects.vercel.app
+- Deployment target: preview (`target: null`)
+- Deployment branch: `prototype/website-audit-app`
+- Deployment commit: `db967a23db9b03f054ed8772b4551dc0b3a7a96c` (documentation-only changes; app code remains at `4dd3f464aae70ca288fa99734fe250ecba5e6734`)
 - Project reports `live: false`.
 - SSO protection is enabled for deployment URLs except custom domains. No custom domain is attached.
 - Homepage GET returned HTTP 200.
@@ -19,8 +20,8 @@
 
 ## Repository and CI
 - Draft PR: https://github.com/JD71989/website-stack-benchmark/pull/1
-- CI run #30 passed: https://github.com/JD71989/website-stack-benchmark/actions/runs/51819899137
-- All seven steps passed: dependency install, frontend build, server TypeScript check, automated tests, and workflow setup/teardown.
+- CI run #33 passed: https://github.com/JD71989/website-stack-benchmark/actions/runs/51921992936
+- All seven validation steps passed: dependency install, frontend build, server TypeScript check, automated tests, and workflow setup/teardown.
 - CI does not prove deployed POST/MCP operation.
 
 ## Release blockers
