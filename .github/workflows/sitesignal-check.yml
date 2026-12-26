@@ -1,0 +1,28 @@
+name: SiteSignal prototype checks
+on:
+  push:
+    branches: [prototype/website-audit-app]
+    paths:
+      - "apps/website-audit-finder/**"
+      - ".github/workflows/sitesignal-check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/website-audit-finder/**"
+      - ".github/workflows/sitesignal-check.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/website-audit-finder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm run check:server
+      - run: npm test
