@@ -1,5 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
+import type { LookupFunction } from "node:net";
 import { request as httpsRequest } from "node:https";
 import type { IncomingHttpHeaders } from "node:http";
 
@@ -24,6 +25,18 @@ export function isPublicAddress(ip: string): boolean {
   // special-purpose IPv6 registry check is implemented and tested.
   return false;
 }
+export function createPinnedLookup(address: { address: string; family: number }): LookupFunction {
+  return (_hostname, options, callback) => {
+    // Node 20+ may request all DNS candidates for automatic address-family
+    // selection. In that mode the lookup callback must return an array.
+    if (typeof options === "object" && options !== null && options.all === true) {
+      callback(null, [address]);
+      return;
+    }
+    callback(null, address.address, address.family);
+  };
+}
+
 async function resolvePublicHost(hostname: string) {
   if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") || isIP(hostname)) {
     throw new Error("Enter a public domain name, not a local or literal IP address.");
@@ -41,7 +54,7 @@ function getPage(url: URL): Promise<{ status: number; headers: IncomingHttpHeade
     const req = httpsRequest({
       protocol: "https:", hostname: url.hostname, port: url.port || 443,
       path: url.pathname + url.search, method: "GET", servername: url.hostname,
-      lookup: (_host, _options, callback) => callback(null, address.address, address.family),
+      lookup: createPinnedLookup(address),
       headers: { "user-agent": "SiteSignalBot/0.1 (+public website diagnostics)", accept: "text/html,application/xhtml+xml" },
       timeout: 8000,
     }, response => {
