@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { auditWebsite } from "../server/audit.js";
+import { checkRequestLimit } from "../server/request-limit.js";
 
 type RequestWithBody = IncomingMessage & { body?: unknown };
 
@@ -11,6 +12,16 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
     res.setHeader("Allow", "POST");
     res.statusCode = 405;
     res.end("Method not allowed");
+    return;
+  }
+  const limit = checkRequestLimit(req);
+  res.setHeader("X-RateLimit-Limit", "10");
+  res.setHeader("X-RateLimit-Remaining", String(limit.remaining));
+  if (!limit.allowed) {
+    res.setHeader("Retry-After", String(limit.retryAfterSeconds));
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.statusCode = 429;
+    res.end(JSON.stringify({ error: "Too many requests. Please try again shortly." }));
     return;
   }
   const server = new McpServer({ name: "sitesignal-website-audit", version: "0.1.0" }, {
