@@ -1,51 +1,43 @@
 # SiteSignal — Website Audit & Fix Finder
 
-An isolated prototype in the `prototype/website-audit-app` branch. It does not change the existing Garden Sanctuary demo or Guardian systems.
+An isolated prototype in the `prototype/website-audit-app` branch. It does not change Guardian V5 or the repository's `main` branch.
 
-## What works in this prototype
-- React/Vite interface for submitting a public HTTPS URL.
-- TypeScript MCP server exposing `audit_website`.
-- Read-only checks for HTTP response, page title, meta description, mobile viewport, H1 structure, canonical link, content type, and selected security response headers.
-- Prioritised findings with explicit recommendations.
-- IPv4-only DNS resolution validation and pinned-IP HTTPS requests to reduce SSRF exposure; IPv6 destinations are deliberately rejected in this prototype; redirect targets are revalidated.
+## Current verified state
+- The user has confirmed that website audits now complete successfully in the browser, including `https://onboard.windsor.ai/app/`.
+- Latest protected Vercel preview: https://sitesignal-website-audit-gienuf2ae-jamiedessar-8205s-projects.vercel.app
+- Deployment: `dpl_EEA6vZ2JZg3nH21TX2pRcncX97SM`, state READY, target preview.
+- Deployed commit: `1525cc862a698fb5788fdb7fbd2794d8844b0e4a` — `fix(sitesignal): handle Node DNS lookup all mode`.
+- GitHub Actions run #38 passed: https://github.com/JD71989/website-stack-benchmark/actions/runs/52006323397. Dependency installation, frontend build, server TypeScript check and automated tests all passed.
+- Vercel runtime error query for the last 24 hours returned no runtime errors. The recent runtime log query returned no records; this is not proof that no requests occurred.
+- SSO protection remains enabled. This is a protected preview, not a public release.
 
-## Run locally
+## What the prototype checks
+- Public HTTPS page response and status.
+- HTML title, meta description, viewport, H1 structure, canonical link and content type.
+- Selected security response headers.
+- Prioritised findings and practical recommendations.
+
+## Security controls and limitations
+- HTTPS only; local hostnames, literal IPs, credentials, non-standard ports and IPv6 destinations are rejected.
+- DNS results are validated as public IPv4 and the outbound request is pinned to a validated address.
+- Redirect targets are revalidated; one redirect is followed.
+- Requests have an 8-second timeout and a 1.5 MB response cap.
+- Read-only GET requests only; no crawling, login, form submission or state changes.
+- This is a first-pass technical signal check, not Lighthouse, a penetration test, vulnerability scanner, accessibility certification or SEO guarantee. The numeric score is a prototype heuristic, not an industry benchmark.
+- No lead capture, analytics, accounts or paid external APIs are enabled.
+
+## Local development
 ```sh
 npm install
 npm run server
 ```
-The MCP endpoint is `http://localhost:8787/mcp`; health endpoint is `http://localhost:8787/health`.
+The Node server listens on port 8787 and exposes `/api/audit`, `/mcp` and `/health`. In a second terminal run `npm run dev`; Vite proxies API and MCP requests to the Node server.
 
-In another terminal:
-```sh
-npm run dev
-```
-The UI calls the local `/api/audit` route, which is served by the same Node process; Vite proxies `/api` to port 8787 during development. The MCP tool is exposed separately at `/mcp`.
+## Remaining release gates
+- Complete deployed MCP initialize and `tools/list` request/response verification.
+- Complete an independent security review and verify durable abuse/rate controls.
+- Finalize a truthful privacy notice, terms and real contact details before public exposure.
+- Complete ChatGPT Apps SDK/MCP Apps integration and client testing.
+- Obtain separate explicit approval before removing SSO, attaching a public custom domain, promoting production or merging the draft PR.
 
-## Verified protected preview
-- Separate Vercel project: `sitesignal-website-audit` (project ID `prj_Yh23TKJrNm7g4MYjWlwi3z1p9mEY`).
-- Root directory: `apps/website-audit-finder`.
-- Preview deployment checked: `dpl_2Q8F5Hu6jbp3iee347pcb9vTMytZ` — READY — https://sitesignal-website-audit-704n4g1vj-jamiedessar-8205s-projects.vercel.app
-- That preview contains the app code from commit `4dd3f464aae70ca288fa99734fe250ecba5e6734`; later commits in this record update documentation only.
-- Homepage GET returned HTTP 200. GET requests to `/api/audit` and `/mcp` returned HTTP 405 with `Allow: POST`. These checks confirm the homepage and method guards only; deployed POST/MCP request/response behaviour remains unverified.
-- Project reports `live: false`; deployment target is preview (`target: null`). SSO protection remains enabled for deployment URLs except custom domains. No custom domain is attached. This is protected staging, not a public launch.
-- GitHub Actions CI run #33 passed for documentation commit `db967a23db9b03f054ed8772b4551dc0b3a7a96c`: https://github.com/JD71989/website-stack-benchmark/actions/runs/51921992936. Install, frontend build, server TypeScript check, and automated tests all passed.
-- Vercel reports no custom project firewall configuration; the default firewall applies.
-- Vercel Security Review findings API returned HTTP 403. The local Vercel CLI fallback was attempted on NITRO5 using CLI 65.15.0, but that CLI is not logged in. No login or token was created or requested.
-- Runtime logs returned no records in the checked 60-minute window.
-- ChatGPT app connection and directory submission have not been performed.
-
-## Current limitations
-- This is a first-pass technical signal check, not Lighthouse, a penetration test, vulnerability scanner, accessibility certification, or SEO guarantee.
-- No crawling, JavaScript rendering, performance lab metrics, form testing, or authenticated checks.
-- The numeric score is a transparent prototype heuristic, not a benchmark or industry rating.
-- No lead capture, analytics, user accounts, or external paid APIs.
-- No confirmed persistent/shared rate limiter or independent security review is in place.
-- No privacy notice, terms, or public contact details have been finalized.
-
-## Security notes
-- HTTPS only; local hostnames, literal IPs, non-standard ports, credentials, IPv6 destinations, and DNS results containing non-public IPv4 addresses are rejected.
-- DNS resolution is pinned to a validated public IPv4 address for the outbound request to reduce DNS-rebinding risk.
-- Redirect targets are revalidated; the prototype does not crawl links or submit forms.
-- Request timeouts and a 1.5 MB response cap apply.
-- Keep SSO protection enabled until POST/MCP runtime testing, abuse controls, privacy/legal review, and explicit public-release approval are complete.
+No production release is authorized by this status note.
