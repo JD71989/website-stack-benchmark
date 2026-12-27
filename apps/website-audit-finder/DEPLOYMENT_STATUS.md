@@ -1,39 +1,34 @@
 # SiteSignal deployment status
 
-## Verified protected preview
+## Latest protected preview
 - Vercel project: `sitesignal-website-audit`
 - Project ID: `prj_Yh23TKJrNm7g4MYjWlwi3z1p9mEY`
-- Project root: `apps/website-audit-finder`
-- Preview deployment checked: `dpl_2Q8F5Hu6jbp3iee347pcb9vTMytZ`
-- Deployment state: `READY`
-- Deployment URL: https://sitesignal-website-audit-704n4g1vj-jamiedessar-8205s-projects.vercel.app
-- Deployment target: preview (`target: null`)
-- Deployment branch: `prototype/website-audit-app`
-- Deployment commit: `db967a23db9b03f054ed8772b4551dc0b3a7a96c` (documentation-only changes; app code remains at `4dd3f464aae70ca288fa99734fe250ecba5e6734`)
-- Project reports `live: false`.
-- SSO protection is enabled for deployment URLs except custom domains. No custom domain is attached.
-- Homepage GET returned HTTP 200.
-- GET `/api/audit` and GET `/mcp` returned HTTP 405 with `Allow: POST`. This verifies method guards only; POST and MCP request/response behaviour remain unverified.
-- Vercel reports no custom project firewall configuration; the default firewall applies.
-- Security Review findings API returned HTTP 403. CLI fallback was attempted on NITRO5 using Vercel CLI 65.15.0, but the CLI is not logged in. No login or token was created.
-- Runtime logs returned no records in the checked 60-minute window.
+- Root directory: `apps/website-audit-finder`
+- Latest deployment: `dpl_EEA6vZ2JZg3nH21TX2pRcncX97SM`
+- State: READY; target: preview.
+- URL: https://sitesignal-website-audit-gienuf2ae-jamiedessar-8205s-projects.vercel.app
+- Branch: `prototype/website-audit-app`
+- Commit: `1525cc862a698fb5788fdb7fbd2794d8844b0e4a` (`fix(sitesignal): handle Node DNS lookup all mode`).
+- User confirmed the browser audit flow now works successfully, including the previously failing Windsor URL.
+- SSO protection remains enabled. This is protected staging, not a public launch.
 
-## Repository and CI
-- Draft PR: https://github.com/JD71989/website-stack-benchmark/pull/1
-- CI run #33 passed: https://github.com/JD71989/website-stack-benchmark/actions/runs/51921992936
-- All seven validation steps passed: dependency install, frontend build, server TypeScript check, automated tests, and workflow setup/teardown.
-- CI does not prove deployed POST/MCP operation.
+## CI and runtime evidence
+- GitHub Actions run #38: https://github.com/JD71989/website-stack-benchmark/actions/runs/52006323397 — SUCCESS.
+- Steps passed: dependency install, frontend build, server TypeScript check and automated tests.
+- Vercel runtime error query for the previous 24 hours returned no runtime errors.
+- Runtime log query for the latest two hours returned no log records. This is not proof of zero traffic.
+- Earlier GET checks confirmed the homepage and method guards only; they did not validate MCP protocol behaviour.
 
-## Release blockers
-1. Verify deployed POST `/api/audit` and MCP `/mcp` with real request/response tests.
-2. Obtain Vercel Security Review findings access or complete an independent security review.
-3. Establish and verify effective abuse/rate controls before public exposure.
+## Still outstanding before public release
+1. Authenticate to the protected preview and verify MCP `initialize`, `notifications/initialized` and `tools/list` request/response behaviour.
+2. Complete an independent security review.
+3. Establish and verify persistent/shared abuse and rate controls before public exposure.
 4. Finalize accurate privacy notice, terms and real contact details.
-5. Complete Apps SDK/MCP Apps integration and verify ChatGPT client behaviour.
-6. Obtain explicit approval before removing deployment protection, promoting a public deployment, or merging the draft PR.
+5. Complete ChatGPT Apps SDK/MCP Apps integration and test in the ChatGPT client.
+6. Obtain separate explicit approval before removing SSO, attaching a public domain, promoting production or merging the draft PR.
 
 ## Safety boundaries
-- Keep SSO protection enabled; do not expose the endpoint publicly yet.
-- Keep the PR in draft and do not merge.
-- Do not modify the original `main` branch or Guardian V5.
-- No paid subscriptions or services have been added.
+- Keep SSO protection enabled.
+- Keep PR #1 in draft; do not merge.
+- Do not modify repository `main` or Guardian V5.
+- Do not add paid services or subscriptions without explicit approval.
