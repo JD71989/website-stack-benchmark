@@ -6,16 +6,28 @@ const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 10;
 const MAX_KEYS = 10_000;
 
+function sourceKey(req: IncomingMessage): string {
+  // Vercel supplies x-real-ip at the edge. Prefer it over the client-controlled
+  // left-most X-Forwarded-For value, which can be spoofed by direct callers.
+  const realIp = req.headers["x-real-ip"];
+  if (typeof realIp === "string" && realIp.trim()) return realIp.trim().slice(0, 128);
+  const forwarded = req.headers["x-forwarded-for"];
+  if (typeof forwarded === "string") {
+    const candidate = forwarded.split(",").at(-1)?.trim();
+    if (candidate && candidate.length <= 128) return candidate;
+  }
+  return req.socket.remoteAddress || "unknown";
+}
+
 /**
  * Best-effort per-process throttle. Serverless instances do not share memory,
  * so this is defence in depth only; it is not a durable/global rate limiter.
+ * Public launch remains blocked until shared abuse controls are configured.
  */
 export function checkRequestLimit(req: IncomingMessage, now = Date.now()): {
   allowed: boolean; remaining: number; retryAfterSeconds: number;
 } {
-  const forwarded = req.headers["x-forwarded-for"];
-  const rawIp = typeof forwarded === "string" ? forwarded.split(",")[0]?.trim() : "";
-  const ip = rawIp || req.socket.remoteAddress || "unknown";
+  const ip = sourceKey(req);
   let entry = windows.get(ip);
 
   if (!entry || entry.resetAt <= now) {
