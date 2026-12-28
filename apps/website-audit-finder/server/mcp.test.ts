@@ -60,6 +60,9 @@ test("MCP endpoint completes initialize, initialized notification, and tools/lis
       }),
     });
     assert.equal(initialize.status, 200);
+    assert.equal(initialize.headers.get("cache-control"), "no-store");
+    assert.equal(initialize.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(initialize.headers.get("referrer-policy"), "no-referrer");
     const initialized = await readRpcResult<{
       result?: { protocolVersion?: string; serverInfo?: { name?: string } };
     }>(initialize);
@@ -93,5 +96,17 @@ test("MCP endpoint completes initialize, initialized notification, and tools/lis
     assert.equal(listed.result?.tools?.length, 1);
     assert.equal(listed.result?.tools?.[0]?.name, "audit_website");
     assert.ok(listed.result?.tools?.[0]?.inputSchema);
+  });
+});
+
+
+test("MCP endpoint rejects non-POST requests with explicit response headers", async () => {
+  await withMcpServer(async url => {
+    const response = await fetch(url, { method: "GET" });
+    assert.equal(response.status, 405);
+    assert.equal(response.headers.get("allow"), "POST");
+    assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(await response.text(), "Method not allowed");
   });
 });
