@@ -8,8 +8,12 @@ import { checkRequestLimit } from "../server/request-limit.js";
 type RequestWithBody = IncomingMessage & { body?: unknown };
 
 export default async function handler(req: RequestWithBody, res: ServerResponse) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "no-referrer");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.statusCode = 405;
     res.end("Method not allowed");
     return;
