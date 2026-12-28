@@ -30,6 +30,14 @@ async function withMcpServer(run: (baseUrl: string) => Promise<void>) {
   }
 }
 
+async function readRpcResult<T>(response: Response): Promise<T> {
+  const raw = await response.text();
+  // Streamable HTTP may negotiate Server-Sent Events even for a single reply.
+  const data = raw.split("\n").find(line => line.startsWith("data: "));
+  assert.ok(data, `Expected an SSE data frame, received: ${raw.slice(0, 200)}`);
+  return JSON.parse(data.slice(6)) as T;
+}
+
 const headers = {
   "content-type": "application/json",
   accept: "application/json, text/event-stream",
@@ -52,9 +60,9 @@ test("MCP endpoint completes initialize, initialized notification, and tools/lis
       }),
     });
     assert.equal(initialize.status, 200);
-    const initialized = await initialize.json() as {
+    const initialized = await readRpcResult<{
       result?: { protocolVersion?: string; serverInfo?: { name?: string } };
-    };
+    }>(initialize);
     assert.equal(initialized.result?.protocolVersion, "2025-03-26");
     assert.equal(initialized.result?.serverInfo?.name, "sitesignal-website-audit");
 
@@ -79,9 +87,9 @@ test("MCP endpoint completes initialize, initialized notification, and tools/lis
       }),
     });
     assert.equal(tools.status, 200);
-    const listed = await tools.json() as {
+    const listed = await readRpcResult<{
       result?: { tools?: Array<{ name: string; inputSchema?: unknown }> };
-    };
+    }>(tools);
     assert.equal(listed.result?.tools?.length, 1);
     assert.equal(listed.result?.tools?.[0]?.name, "audit_website");
     assert.ok(listed.result?.tools?.[0]?.inputSchema);
