@@ -3,8 +3,14 @@ import assert from "node:assert/strict";
 import type { IncomingMessage } from "node:http";
 import { checkRequestLimit } from "./request-limit.js";
 
-function request(ip: string): IncomingMessage {
-  return { headers: { "x-forwarded-for": ip }, socket: { remoteAddress: ip } } as unknown as IncomingMessage;
+function request(ip: string, realIp?: string): IncomingMessage {
+  return {
+    headers: {
+      "x-forwarded-for": ip,
+      ...(realIp ? { "x-real-ip": realIp } : {}),
+    },
+    socket: { remoteAddress: ip },
+  } as unknown as IncomingMessage;
 }
 
 test("allows ten requests per source in a one-minute window", () => {
@@ -28,4 +34,12 @@ test("tracks different source addresses independently", () => {
   for (let i = 0; i < 10; i++) checkRequestLimit(first, 9_000);
   assert.equal(checkRequestLimit(first, 9_000).allowed, false);
   assert.equal(checkRequestLimit(second, 9_000).allowed, true);
+});
+
+test("prefers the edge-provided real IP over a spoofable forwarded value", () => {
+  const edgeA = request("198.51.100.90", "203.0.113.90");
+  const edgeB = request("198.51.100.90", "203.0.113.91");
+  for (let i = 0; i < 10; i++) checkRequestLimit(edgeA, 12_000);
+  assert.equal(checkRequestLimit(edgeA, 12_000).allowed, false);
+  assert.equal(checkRequestLimit(edgeB, 12_000).allowed, true);
 });
