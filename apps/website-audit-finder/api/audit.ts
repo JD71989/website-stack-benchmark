@@ -10,6 +10,7 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
   res.setHeader("Referrer-Policy", "no-referrer");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.statusCode = 405;
     res.end(JSON.stringify({ error: "Method not allowed." }));
     return;
