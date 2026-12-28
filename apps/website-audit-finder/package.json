@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "server": "tsx server/index.ts",
-    "test": "tsx --test server/audit.test.ts server/request-limit.test.ts",
+    "test": "tsx --test server/audit.test.ts server/request-limit.test.ts server/mcp.test.ts",
     "check:server": "tsc --project tsconfig.server.json"
   },
   "dependencies": {
