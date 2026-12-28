@@ -46,16 +46,18 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
     }
   );
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+  // Register cleanup before handling the request: the response may close as
+  // soon as handleRequest completes, so attaching this listener in finally
+  // can miss the close event and leave transport/server resources open.
+  res.once("close", () => { void transport.close(); void server.close(); });
   try {
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
   } catch {
     if (!res.headersSent) {
       res.statusCode = 400;
-      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.end(JSON.stringify({ error: "Invalid MCP request." }));
     }
-  } finally {
-    res.on("close", () => { void transport.close(); void server.close(); });
   }
 }
