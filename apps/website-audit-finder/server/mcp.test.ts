@@ -60,7 +60,7 @@ test("MCP endpoint completes initialize, initialized notification, and tools/lis
       }),
     });
     assert.equal(initialize.status, 200);
-    assert.equal(initialize.headers.get("cache-control"), "no-store");
+    assert.equal(initialize.headers.get("cache-control"), "no-cache, no-transform");
     assert.equal(initialize.headers.get("x-content-type-options"), "nosniff");
     assert.equal(initialize.headers.get("referrer-policy"), "no-referrer");
     const initialized = await readRpcResult<{
