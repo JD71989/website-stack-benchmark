@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import handler from "../api/mcp.js";
+
+async function withMcpServer(run: (baseUrl: string) => Promise<void>) {
+  const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
+    try {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) chunks.push(Buffer.from(chunk));
+      const raw = Buffer.concat(chunks).toString("utf8");
+      (req as IncomingMessage & { body?: unknown }).body = raw ? JSON.parse(raw) : undefined;
+      await handler(req as IncomingMessage & { body?: unknown }, res);
+    } catch {
+      if (!res.headersSent) {
+        res.statusCode = 400;
+        res.end("Invalid test request");
+      }
+    }
+  });
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  const baseUrl = `http://127.0.0.1:${address.port}/mcp`;
+  try {
+    await run(baseUrl);
+  } finally {
+    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+}
+
+const headers = {
+  "content-type": "application/json",
+  accept: "application/json, text/event-stream",
+};
+
+test("MCP endpoint completes initialize, initialized notification, and tools/list", async () => {
+  await withMcpServer(async url => {
+    const initialize = await fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-03-26",
+          capabilities: {},
+          clientInfo: { name: "sitesignal-protocol-test", version: "1.0.0" },
+        },
+      }),
+    });
+    assert.equal(initialize.status, 200);
+    const initialized = await initialize.json() as {
+      result?: { protocolVersion?: string; serverInfo?: { name?: string } };
+    };
+    assert.equal(initialized.result?.protocolVersion, "2025-03-26");
+    assert.equal(initialized.result?.serverInfo?.name, "sitesignal-website-audit");
+
+    const notification = await fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        method: "notifications/initialized",
+      }),
+    });
+    assert.equal(notification.status, 202);
+
+    const tools = await fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/list",
+        params: {},
+      }),
+    });
+    assert.equal(tools.status, 200);
+    const listed = await tools.json() as {
+      result?: { tools?: Array<{ name: string; inputSchema?: unknown }> };
+    };
+    assert.equal(listed.result?.tools?.length, 1);
+    assert.equal(listed.result?.tools?.[0]?.name, "audit_website");
+    assert.ok(listed.result?.tools?.[0]?.inputSchema);
+  });
+});
