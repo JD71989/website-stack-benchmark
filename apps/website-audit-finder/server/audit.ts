@@ -47,10 +47,11 @@ async function resolvePublicHost(hostname: string) {
   }
   return addresses[0];
 }
-function getPage(url: URL): Promise<{ status: number; headers: IncomingHttpHeaders; body: string }> {
-  return new Promise(async (resolve, reject) => {
-    let address;
-    try { address = await resolvePublicHost(url.hostname); } catch (e) { reject(e); return; }
+async function getPage(url: URL): Promise<{ status: number; headers: IncomingHttpHeaders; body: string }> {
+  // Resolve and validate DNS before creating the request. Keeping this outside
+  // the Promise executor ensures DNS failures reject through normal async flow.
+  const address = await resolvePublicHost(url.hostname);
+  return new Promise((resolve, reject) => {
     const req = httpsRequest({
       protocol: "https:", hostname: url.hostname, port: url.port || 443,
       path: url.pathname + url.search, method: "GET", servername: url.hostname,
@@ -61,10 +62,18 @@ function getPage(url: URL): Promise<{ status: number; headers: IncomingHttpHeade
       const chunks: Buffer[] = []; let size = 0;
       response.on("data", (chunk: Buffer) => {
         size += chunk.length;
-        if (size > 1_500_000) { req.destroy(new Error("The page is larger than the 1.5 MB audit limit.")); return; }
+        if (size > 1_500_000) {
+          req.destroy(new Error("The page is larger than the 1.5 MB audit limit."));
+          return;
+        }
         chunks.push(chunk);
       });
-      response.on("end", () => resolve({ status: response.statusCode || 0, headers: response.headers, body: Buffer.concat(chunks).toString("utf8") }));
+      response.on("end", () => resolve({
+        status: response.statusCode || 0,
+        headers: response.headers,
+        body: Buffer.concat(chunks).toString("utf8"),
+      }));
+      response.on("error", reject);
     });
     req.on("timeout", () => req.destroy(new Error("The website did not respond within 8 seconds.")));
     req.on("error", reject);
